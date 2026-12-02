@@ -102,6 +102,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        disableDefaultFocusHighlight()
         val inputPer = InputService.isOpen
         activity.runOnUiThread {
             flutterMethodChannel?.invokeMethod(
@@ -111,11 +112,19 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun disableDefaultFocusHighlight() {
+        // Disable the system-drawn focus ring shown when the FlutterView is focused
+        // for hardware-keyboard input. Input behaviour is unaffected.
+        findViewById<FlutterView>(FlutterActivity.FLUTTER_VIEW_ID)
+            ?.setDefaultFocusHighlightEnabled(false)
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN &&
             KeyEvent.isModifierKey(event.keyCode) && currentFocus == null) {
             // Android can drop modifier-first input when the native view has no focus.
             findViewById<FlutterView>(FlutterActivity.FLUTTER_VIEW_ID)?.requestFocus()
+        disableDefaultFocusHighlight()
         }
         return super.dispatchKeyEvent(event)
     }
